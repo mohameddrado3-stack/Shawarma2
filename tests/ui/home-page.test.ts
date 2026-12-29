@@ -18,10 +18,12 @@ describe('the world screen', () => {
     expect(markup.match(/data-open-game=/g) ?? []).toHaveLength(2);
   });
 
-  it('is one panel per idea, not a card grid', () => {
+  it('is one block per idea, not a card grid', () => {
     const markup = homePage();
-    expect((markup.match(/class="panel /g) ?? []).length).toBeGreaterThanOrEqual(4);
+    // hero panel, one poster per game, one letter teaser: four blocks, stacked.
+    expect((markup.match(/class="(hero-panel|poster|letter-teaser)"/g) ?? [])).toHaveLength(4);
     expect(markup).not.toContain('game-grid');
+    expect(markup).not.toContain('game-card');
   });
 
   it('greets منوش by name and carries the New Year framing', () => {
