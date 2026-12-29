@@ -1,1 +1,48 @@
-:root{color-scheme:light;--night:#ffffff;--night-soft:#f7f9fc;--panel:#ffffff;--panel-soft:#f4f7fb;--muted:#6f7d8d;--muted-strong:#506174;--gold:#d49a43;--gold-soft:#f1c878;--rose:#e98d9b;--aqua:#35b8ad;--lilac:#a78de0;--line:rgba(22,43,65,.12);--shadow:0 16px 42px rgba(30,54,82,.09);--radius-xl:28px;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
+/* The one place colours live. Names are kept from the previous theme so every
+   existing component picks up the icy palette without being touched; the icy
+   values are added alongside for new work. */
+:root {
+  color-scheme: dark;
+
+  /* --- surfaces --- */
+  --night: #070c1e;
+  --night-soft: #0b1430;
+  --panel: #0d1730;
+  --panel-soft: #101c3a;
+
+  /* --- frost text --- */
+  --frost: #eaf6ff;
+  --frost-dim: #c2d8ea;
+  --muted: #93aec7;
+  --muted-strong: #c2d8ea;
+  --faint: #6d87a1;
+
+  /* --- ice --- */
+  --ice-1: #cfeaff;
+  --ice-2: #9ed8f5;
+  --ice-3: #5fb4dc;
+  --ice-4: #2b7ea6;
+
+  /* --- warm lights: gold for the new year, rose for منوش --- */
+  --gold: #fbdfa2;
+  --gold-soft: #f0c274;
+  --rose: #ffb3cd;
+  --aqua: #9ed8f5;
+  --lilac: #93e7d3;
+  --mint: #93e7d3;
+
+  /* --- lines and shadows --- */
+  --line: rgba(190, 232, 255, 0.14);
+  --line-strong: rgba(190, 232, 255, 0.3);
+  --shadow: 0 18px 40px rgba(2, 6, 20, 0.5);
+  --shadow-lift: 0 26px 60px rgba(2, 6, 20, 0.62);
+  --inset-top: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+
+  /* --- shape and motion --- */
+  --radius-xl: 28px;
+  --ease-out: cubic-bezier(0.22, 0.85, 0.28, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}

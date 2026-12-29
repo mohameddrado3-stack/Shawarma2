@@ -1,7 +1,63 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" rx="116" fill="#F8FAFC"/>
-<rect x="20" y="20" width="472" height="472" rx="102" fill="none" stroke="#E8EEF3" stroke-width="4"/>
-<rect x="105" y="137" width="205" height="240" rx="54" fill="#EE929B" transform="rotate(-8 207 257)"/>
-<rect x="202" y="137" width="205" height="240" rx="54" fill="#A78DE0" transform="rotate(8 304 257)"/>
-<circle cx="256" cy="256" r="34" fill="#FFFFFF"/><circle cx="256" cy="256" r="13" fill="#17283B"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>شاورما</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#08102A"/>
+      <stop offset="1" stop-color="rgb(16,50,74)"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgb(54,148,190)"/>
+      <stop offset="1" stop-color="rgb(6,24,48)"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#78cdec" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#78cdec" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="256" cy="232" r="228" fill="url(#halo)"/>
+
+  <!-- pedestal -->
+  <path d="M180 468 H332 L348 496 H164 Z" fill="#0B132E"/>
+  <rect x="180" y="462" width="152" height="12" fill="#FCDCA0"/>
+
+  <!-- glass -->
+  <circle cx="256" cy="238" r="150" fill="url(#glass)"/>
+  <circle cx="256" cy="238" r="150" fill="none" stroke="#D2F4FF" stroke-opacity=".47" stroke-width="5"/>
+
+  <!-- snow drift -->
+  <ellipse cx="256" cy="330" rx="128" ry="62" fill="#F0FAFF" fill-opacity=".3"/>
+
+  <!-- snow -->
+  <g fill="#FFFFFF">
+    <circle cx="176" cy="196" r="5" opacity=".9"/>
+    <circle cx="330" cy="180" r="4" opacity=".8"/>
+    <circle cx="352" cy="264" r="6" opacity=".85"/>
+    <circle cx="162" cy="286" r="4" opacity=".7"/>
+    <circle cx="300" cy="322" r="5" opacity=".75"/>
+    <circle cx="206" cy="330" r="4" opacity=".8"/>
+    <circle cx="292" cy="150" r="3" opacity=".7"/>
+  </g>
+
+  <!-- crystal: six arms with two branch pairs -->
+  <g stroke="#F0FAFF" stroke-width="9" stroke-linecap="round" fill="none">
+    <g id="arm">
+      <path d="M256 238 V148"/>
+      <path d="M256 190 L216 168 M256 190 L296 168"/>
+      <path d="M256 164 L226 146 M256 164 L286 146"/>
+    </g>
+    <use href="#arm" transform="rotate(60 256 238)"/>
+    <use href="#arm" transform="rotate(120 256 238)"/>
+    <use href="#arm" transform="rotate(180 256 238)"/>
+    <use href="#arm" transform="rotate(240 256 238)"/>
+    <use href="#arm" transform="rotate(300 256 238)"/>
+  </g>
+
+  <!-- the warm light -->
+  <path d="M256 210 L262 232 L284 238 L262 244 L256 266 L250 244 L228 238 L250 232 Z" fill="#FCDCA0"/>
+  <circle cx="256" cy="238" r="5" fill="#FFFDF5"/>
+
+  <!-- specular -->
+  <ellipse cx="196" cy="176" rx="30" ry="20" fill="#FFFFFF" fill-opacity=".22" transform="rotate(-28 196 176)"/>
 </svg>
