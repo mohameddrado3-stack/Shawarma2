@@ -1,0 +1,77 @@
+name: Import shawarma2 source
+
+# One-time import. Upload `shawarma2-source.zip` to the repository root, then run
+# this workflow. It extracts the archive over the checkout, commits everything as
+# a single "import: shawarma2" commit, and deletes the archive in that same commit.
+#
+# Safe to re-run: if the archive is already gone and the import commit exists, the
+# run is a successful no-op. If the archive is present but the tree already matches
+# it, no empty commit is made.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import-shawarma2
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Extract the archive over the checkout
+        id: extract
+        run: |
+          set -euo pipefail
+          ZIP="shawarma2-source.zip"
+
+          if [ ! -f "$ZIP" ]; then
+            if git log --oneline -n 200 | grep -q "import: shawarma2"; then
+              echo "::notice::No $ZIP at the repository root and an import commit already exists - nothing to do."
+              echo "imported=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::error::$ZIP is not at the repository root. Upload it, then re-run this workflow."
+            exit 1
+          fi
+
+          echo "Extracting $ZIP over the checkout"
+          unzip -o -q "$ZIP" -d .
+          rm -f "$ZIP"
+
+          if [ ! -f package.json ]; then
+            echo "::error::After extraction there is no package.json at the repository root. The archive is not rooted correctly."
+            exit 1
+          fi
+
+          echo "Extracted. Project files now at the root: $(find . -path ./.git -prune -o -type f -print | wc -l)"
+          echo "imported=true" >> "$GITHUB_OUTPUT"
+
+      - name: Commit the import
+        if: steps.extract.outputs.imported == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name "shawarma import"
+          git config user.email "actions@users.noreply.github.com"
+
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "::notice::The tree already matches the archive. Nothing to commit."
+            exit 0
+          fi
+
+          git commit -m "import: shawarma2"
+          git push origin main
+
+          echo "::notice::Imported as $(git rev-parse --short HEAD)"
+          git --no-pager show --stat --oneline HEAD | head -30
