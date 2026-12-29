@@ -7,7 +7,7 @@ import { progress } from '../core/progress-manager';
 import { lifecycle } from './lifecycle';
 import { Router, type AppRoute } from './router';
 import { ScreenManager } from '../core/screen-manager';
-import { homePage } from '../ui/pages/home-page';
+import { homePage, startHomeCountdown } from '../ui/pages/home-page';
 import { splashPage } from '../ui/pages/splash-page';
 import { gamePage } from '../ui/pages/game-page';
 import { stagesPage } from '../ui/pages/stages-page';
@@ -175,6 +175,7 @@ export class App {
 
     this.screens.render(page);
     this.bindNavigation();
+    if (route.name === 'home') startHomeCountdown();
     if (memoryGardenStage !== null) {
       const stage = memoryGardenStage;
       const mode = memoryGardenMode;
