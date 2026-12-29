@@ -1,0 +1,67 @@
+name: Import source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import-source
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Unpack the archive into the repo
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          zips=( *.zip )
+          if [ ${#zips[@]} -eq 0 ]; then
+            echo "No .zip found in the repository root. Upload the source archive to the root, then re-run."
+            exit 1
+          fi
+          work="$(mktemp -d)"
+          for z in "${zips[@]}"; do
+            echo "Extracting: $z"
+            unzip -q -o "$z" -d "$work"
+          done
+          src="$work"
+          if [ ! -f "$src/package.json" ]; then
+            found="$(find "$work" -maxdepth 3 -name package.json -not -path '*/node_modules/*' | head -n 1 || true)"
+            if [ -n "$found" ]; then
+              src="$(dirname "$found")"
+            fi
+          fi
+          if [ ! -f "$src/package.json" ]; then
+            echo "package.json not found inside the archive. Aborting without changing the repo."
+            exit 1
+          fi
+          echo "Using source root: $src"
+          rsync -a --delete \
+            --exclude '.git' \
+            --exclude '.github' \
+            --exclude 'node_modules' \
+            --exclude 'dist' \
+            "$src"/ ./
+          rm -f ./*.zip
+          test -f package.json
+
+      - name: Commit the import
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing changed; the repo already matches the archive."
+            exit 0
+          fi
+          git commit -m "import: source archive"
+          git push origin HEAD:main
