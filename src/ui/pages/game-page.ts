@@ -11,8 +11,8 @@ export function gamePage(game: GameInfo): string {
     ? `<button class="action action--primary" data-art-open><span>ابدئي الرسم الحر</span><b aria-hidden="true">←</b></button>
        <button class="action" data-art-challenges-open><span>تحديات الرسم</span><small>20 تحدي</small></button>
        <button class="action" data-art-gallery><span>معرض رسوماتك</span><small>محفوظة على الجهاز</small></button>`
-    : `<button class="action action--primary" data-memory-mode-select="normal"><span>ابدئي بهدوء</span><b aria-hidden="true">←</b></button>
-       <button class="action" data-memory-mode-select="timed"><span>تحدي الوقت</span><small>مع عدّاد</small></button>`;
+    : `<button class="action action--primary" data-memory-mode-select="normal"><span>لعب عادي</span><small>من غير وقت</small></button>
+       <button class="action" data-memory-mode-select="timed"><span>تحدي الوقت</span><small>عدّاد بيعدّ</small></button>`;
 
   return `<main class="screen" style="--tint:${tint}">
     <header class="screen-head">
@@ -27,7 +27,7 @@ export function gamePage(game: GameInfo): string {
       <div class="actions">${actions}</div>
       <div class="landing-stats">
         <div class="stat"><span>مراحل مكتملة</span><strong>${count}</strong></div>
-        <div class="stat"><span>المتاح</span><strong>${game.plannedStages ? `${game.plannedStages}+` : '—'}</strong></div>
+        <div class="stat"><span>المتاح</span><strong>${game.plannedStages || '—'}</strong></div>
       </div>
     </div>
   </main>`;

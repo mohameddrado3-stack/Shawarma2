@@ -1,7 +1,7 @@
 import { games } from '../../data/games';
 import { progress } from '../../core/progress-manager';
 import { countdownTo, newYearMoment } from '../../core/season';
-import { MARK, tabbar } from './chrome';
+import { INTRO_ART, MARK, tabbar } from './chrome';
 
 /** One ticker for the app; it clears itself as soon as the home screen leaves the DOM. */
 let countdownTimer = 0;
@@ -72,8 +72,12 @@ export function homePage(): string {
         <h1 class="display"><span class="line">كل سنة وانتي طيبة</span><em>يا منوش</em></h1>
         <div id="countdown-slot"></div>
         <p class="intro-note">جوه العالم ده لعبتين، واحدة للرسم وواحدة للذاكرة. كل حاجة بتتحفظ على جهازك، وكل حاجة بتشتغل من غير إنترنت.</p>
+        <div class="intro-hint">
+          <span>انزلي تحت</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5 12 15.5 18 9.5"/></svg>
+        </div>
       </div>
-      <div class="intro-hint"><i aria-hidden="true"></i><span>انزلي تحت</span></div>
+      <div class="intro-art" aria-hidden="true">${INTRO_ART}</div>
     </section>
 
     ${gamePanel('art-studio', 1)}
