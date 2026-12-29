@@ -30,6 +30,13 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Build web app
         run: npm run build
+      - name: Configure Pages
+        # Turns Pages on with "GitHub Actions" as the source if it is not on yet;
+        # this repo has never had Pages enabled and the token we push with cannot
+        # flip that setting through the REST API.
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
