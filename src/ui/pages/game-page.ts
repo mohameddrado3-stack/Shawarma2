@@ -27,7 +27,7 @@ export function gamePage(game: GameInfo): string {
       <div class="actions">${actions}</div>
       <div class="landing-stats">
         <div class="stat"><span>مراحل مكتملة</span><strong>${count}</strong></div>
-        <div class="stat"><span>المتاح</span><strong>${game.stageLabel}</strong></div>
+        <div class="stat"><span>المتاح</span><strong>${game.plannedStages ? `${game.plannedStages}+` : '—'}</strong></div>
       </div>
     </div>
   </main>`;
