@@ -1192,6 +1192,20 @@ canvas {
     max-width: 430px;
     transform: translateY(0);
   }
+  /* keep the game landing in one column and let the stats close the screen */
+  .screen-body {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 620px;
+    margin-inline: auto;
+  }
+  .landing-hero svg {
+    max-width: 300px;
+  }
+  .landing-stats {
+    margin-top: auto;
+  }
   .stage-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
