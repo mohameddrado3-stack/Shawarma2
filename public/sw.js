@@ -6,13 +6,13 @@
  * A hashed asset is immutable, so cache-first is safe for it; the document is
  * network-first so a new deploy is picked up on the next online visit.
  */
-const VERSION = 'shawarma-v1';
+const VERSION = 'shawarma-v2';
 const SHELL = [
   './',
   './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/apple-touch-icon.png',
+  './assets/icons/app-icon-192.png',
+  './assets/icons/app-icon-512.png',
+  './assets/icons/apple-touch-icon.png',
   './favicon.ico',
 ];
 
