@@ -1,0 +1,56 @@
+.memory-garden-screen{display:flex;flex-direction:column;gap:0;min-height:100svh;padding-bottom:calc(16px + var(--safe-bottom))}
+.memory-topbar{margin-bottom:16px}
+.memory-topbar .level-title{flex:1;min-width:0}
+.memory-stage-button{border:1px solid #ffffff1c;background:#ffffff09;color:#f5c77f;border-radius:13px;padding:9px 12px;font-size:11px}
+.memory-mode-row{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 12px}
+.memory-mode-pill,.memory-pair-progress{border:1px solid #ffffff19;background:#ffffff08;border-radius:30px;padding:7px 11px;font-size:10px;color:#c4c5d8}
+.memory-mode-pill{color:#f3c5d6}
+.memory-pair-progress b{color:var(--gold);font-size:13px}
+.memory-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:15px}
+.memory-stat{border:1px solid #ffffff13;border-radius:15px;padding:9px 10px;background:#ffffff08;display:flex;flex-direction:column;gap:4px;min-width:0}
+.memory-stat span{font-size:9px;color:#aeb2c8}
+.memory-stat strong{font-size:15px;color:#f5d8b3;font-variant-numeric:tabular-nums}
+.memory-time strong{color:#82d5cf}
+.memory-board-frame{position:relative;border:1px solid #ffffff18;border-radius:23px;padding:12px;background:radial-gradient(ellipse at 50% 12%,#343650,#1b203b 76%);box-shadow:inset 0 0 35px #090c1d66,0 12px 30px #05071435}
+.memory-card-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;max-width:520px;margin:auto}
+.memory-card{appearance:none;border:0;background:transparent;padding:0;min-width:0;aspect-ratio:.78;perspective:850px;touch-action:manipulation;outline-offset:3px}
+.memory-card:disabled{cursor:default}
+.memory-card-inner{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.2,.75,.25,1)}
+.memory-card.is-visible .memory-card-inner{transform:rotateY(180deg)}
+.memory-card-back,.memory-card-front{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.memory-card-back{color:#f5c77f;border:1px solid #f5c77f55;background:linear-gradient(145deg,#3b3b5b,#262b49);box-shadow:inset 0 1px 0 #ffffff18,0 5px 12px #080b1e55}
+.memory-card-back:before{content:"";position:absolute;inset:5px;border:1px solid #ffffff21;border-radius:10px}
+.memory-card-back svg{width:48%;height:48%;opacity:.9;filter:drop-shadow(0 0 10px #f5c77f30)}
+.memory-card-front{transform:rotateY(180deg);border:1px solid #ffffffa6;background:linear-gradient(150deg,#fff4e8,#ecdde8);box-shadow:inset 0 1px 0 #fff,0 6px 13px #070a1d55}
+.memory-card-front:before{content:"";position:absolute;inset:5px;border:1px solid #d5b8bf99;border-radius:10px}
+.memory-card-front svg{position:relative;width:76%;height:76%;filter:drop-shadow(0 4px 4px #55405b22)}
+.memory-card.is-matched .memory-card-front{border-color:#82d5cf;background:linear-gradient(150deg,#eef7e8,#d9ece2);box-shadow:0 0 0 2px #82d5cf45,0 0 17px #82d5cf36}
+.memory-card.is-matched .memory-card-inner{transform:rotateY(180deg) scale(.94)}
+.memory-card.is-preview .memory-card-front{box-shadow:0 0 0 2px #f5c77f,0 0 22px #f5c77f55}
+.memory-feedback{min-height:22px;margin:13px 4px 12px;text-align:center;font-size:11px;color:#c3c3d4}
+.memory-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.memory-tools-normal{grid-template-columns:repeat(2,minmax(0,1fr))}
+.memory-tool{min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid #ffffff18;border-radius:16px;background:linear-gradient(145deg,#ffffff12,#ffffff05);color:#e8d8c4;font-size:10px}
+.memory-tool svg{width:19px;height:19px;fill:none;stroke:#f5c77f;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.memory-tool b{font-size:10px;color:#82d5cf}
+.memory-tool:disabled{opacity:.38}
+.memory-win-overlay,.memory-fail-overlay{position:fixed;z-index:20;inset:0;display:grid;place-items:center;padding:20px;background:#090c1dcc;backdrop-filter:blur(8px)}
+.memory-win-card,.memory-fail-card{width:min(100%,360px);padding:26px 22px;border:1px solid #f5c77f4d;border-radius:25px;background:radial-gradient(circle at 50% 0,#343650,#1a203a 70%);box-shadow:0 25px 70px #0008;text-align:center}
+.memory-fail-card{border-color:#ef9db855}
+.memory-fail-emblem{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 11px;border:1px solid #ef9db877;border-radius:18px;color:#ef9db8;background:#ffffff09}
+.memory-fail-emblem svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6}
+.memory-fail-card h2{margin:7px 0 8px;color:#fff0df;font-size:23px}
+.memory-fail-card>p:not(.eyebrow){color:#c9c8d8;font-size:12px;line-height:1.8}
+.memory-win-flower{display:block;width:68px;height:68px;margin:0 auto 10px}
+.memory-win-flower svg{width:100%;height:100%}
+.memory-win-card h2{margin:7px 0 8px;color:#fff0df;font-size:23px}
+.memory-win-stars{margin:12px 0;color:#f5c77f;font-size:28px;letter-spacing:4px;text-shadow:0 0 16px #f5c77f55}
+.memory-win-card>p:not(.eyebrow){color:#c9c8d8;font-size:12px}
+.memory-record-note{color:#82d5cf!important;margin:11px 0 18px}
+.memory-win-card .primary-button,.memory-win-card .secondary-button,.memory-fail-card .primary-button,.memory-fail-card .secondary-button{width:100%;margin-top:9px}
+.memory-card-grid.memory-layout-1{grid-template-columns:repeat(3,minmax(0,1fr));max-width:390px}
+.memory-card-grid.memory-layout-2{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:460px}
+.memory-card-grid.memory-layout-3{grid-template-columns:repeat(5,minmax(0,1fr));max-width:560px}
+@media(min-width:520px){.memory-card-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:11px}.memory-card-grid.memory-layout-1{grid-template-columns:repeat(4,minmax(0,1fr))}.memory-card-grid.memory-layout-2{grid-template-columns:repeat(5,minmax(0,1fr))}.memory-card-grid.memory-layout-3{grid-template-columns:repeat(6,minmax(0,1fr))}.memory-card-back,.memory-card-front{border-radius:17px}.memory-card-back:before,.memory-card-front:before{border-radius:12px}}
+@media(max-width:350px){.memory-card-grid{gap:6px}.memory-board-frame{padding:8px}.memory-card-back,.memory-card-front{border-radius:10px}.memory-card-back:before,.memory-card-front:before{inset:3px;border-radius:7px}.memory-tools{gap:5px}.memory-tool{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.memory-card-inner{transition:none}}

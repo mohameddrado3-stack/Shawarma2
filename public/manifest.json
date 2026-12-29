@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "شاورما — عالم ألعابك",
+  "short_name": "شاورما",
+  "description": "لعبتين مختلفتين في عالم واحد، مع حفظ محلي.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "./assets/icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

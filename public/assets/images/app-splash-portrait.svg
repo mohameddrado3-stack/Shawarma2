@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#F7F9FC"/></linearGradient></defs>
+<rect width="1080" height="1920" fill="url(#bg)"/><circle cx="880" cy="300" r="300" fill="#FCE8EC" opacity=".6"/><circle cx="170" cy="1420" r="260" fill="#F0EAFB" opacity=".65"/>
+<g transform="translate(285 640)"><rect width="230" height="300" rx="64" fill="#EE929B" transform="rotate(-8 115 150)"/><rect x="280" width="230" height="300" rx="64" fill="#A78DE0" transform="rotate(8 395 150)"/><circle cx="255" cy="150" r="42" fill="#fff"/><circle cx="255" cy="150" r="16" fill="#17283B"/></g>
+<g font-family="Tahoma,Arial,sans-serif" text-anchor="middle"><text x="540" y="1370" fill="#17283B" font-size="92" font-weight="800">شاورما</text><text x="540" y="1450" fill="#8D72C7" font-size="35">عالم ألعابك</text><text x="540" y="1520" fill="#718092" font-size="28">لعبتين مختلفتين في مكان واحد</text></g>
+</svg>

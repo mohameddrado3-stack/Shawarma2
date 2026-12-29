@@ -1,0 +1,20 @@
+* text=auto eol=lf
+*.svg text
+*.ts text
+*.css text
+*.html text
+*.json text
+*.yml text
+*.yaml text
+*.md text
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ogg binary
+*.mp3 binary
+*.wav binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary

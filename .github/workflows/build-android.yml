@@ -1,0 +1,206 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'capacitor.config.ts'
+      - 'android/**'
+      - 'README.md'
+      - 'docs/android-build.md'
+      - '.github/workflows/build-android.yml'
+  push:
+    branches: [develop]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'capacitor.config.ts'
+      - 'android/**'
+      - 'README.md'
+      - 'docs/android-build.md'
+      - '.github/workflows/build-android.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-clean-theme-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+
+      - name: Install JavaScript dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Type-check and build web assets
+        run: npm run build
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4.0.4
+
+      - name: Accept Android SDK licenses and install platform
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platform-tools" "platforms;android-37.0"
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          test -d "$SDK_ROOT/platforms/android-37.0"
+          ln -sfn android-37.0 "$SDK_ROOT/platforms/android-37"
+
+      - name: Generate the native Android project
+        run: npx cap add android
+
+      - name: Synchronize web assets and native plugins
+        run: npx cap sync android
+
+      - name: Install SVG renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends librsvg2-bin
+
+      - name: Apply Shawarma native icon and splash
+        shell: bash
+        run: |
+          set -euo pipefail
+          RES="android/app/src/main/res"
+          ICON="public/assets/icons/app-icon.svg"
+          test -s "$ICON"
+          mkdir -p "$RES/drawable" "$RES/values" "$RES/mipmap-anydpi-v26"
+
+          declare -A DENSITY_SIZES=(
+            [mdpi]=48
+            [hdpi]=72
+            [xhdpi]=96
+            [xxhdpi]=144
+            [xxxhdpi]=192
+          )
+
+          for density in "${!DENSITY_SIZES[@]}"; do
+            size="${DENSITY_SIZES[$density]}"
+            target="$RES/mipmap-$density"
+            mkdir -p "$target"
+            rsvg-convert --width "$size" --height "$size" "$ICON" > "$target/ic_launcher.png"
+            cp "$target/ic_launcher.png" "$target/ic_launcher_round.png"
+          done
+
+          cat > "$RES/mipmap-anydpi-v26/ic_launcher.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/launcher_background" />
+              <foreground android:drawable="@drawable/ic_launcher_foreground" />
+          </adaptive-icon>
+          XML
+
+          cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
+
+          cat > "$RES/drawable/ic_launcher_foreground.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="512"
+              android:viewportHeight="512">
+              <path android:fillColor="#EE929B"
+              android:pathData="M188,170 H246 C265,170 280,185 280,204 V308 C280,327 265,342 246,342 H188 C169,342 154,327 154,308 V204 C154,185 169,170 188,170 Z" />
+          <path android:fillColor="#A78DE0"
+              android:pathData="M266,170 H324 C343,170 358,185 358,204 V308 C358,327 343,342 324,342 H266 C247,342 232,327 232,308 V204 C232,185 247,170 266,170 Z" />
+          <path android:fillColor="#FFFFFF"
+              android:pathData="M256,228 C271.46,228 284,240.54 284,256 C284,271.46 271.46,284 256,284 C240.54,284 228,271.46 228,256 C228,240.54 240.54,228 256,228 Z" />
+          <path android:fillColor="#17283B"
+              android:pathData="M256,246 C261.52,246 266,250.48 266,256 C266,261.52 261.52,266 256,266 C250.48,266 246,261.52 246,256 C246,250.48 250.48,246 256,246 Z" />
+          </vector>
+          XML
+
+          cat > "$RES/values/launcher-colors.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="launcher_background">#FFFFFF</color>
+          </resources>
+          XML
+
+          PORTRAIT_SPLASH="public/assets/images/app-splash-portrait.svg"
+          LANDSCAPE_SPLASH="public/assets/images/app-splash-landscape.svg"
+          test -s "$PORTRAIT_SPLASH"
+          test -s "$LANDSCAPE_SPLASH"
+          TMP_PORTRAIT="$(mktemp --suffix=.png)"
+          TMP_LANDSCAPE="$(mktemp --suffix=.png)"
+          trap 'rm -f "$TMP_PORTRAIT" "$TMP_LANDSCAPE"' EXIT
+          rsvg-convert --width 1080 --height 1920 "$PORTRAIT_SPLASH" > "$TMP_PORTRAIT"
+          rsvg-convert --width 1920 --height 1080 "$LANDSCAPE_SPLASH" > "$TMP_LANDSCAPE"
+
+          while IFS= read -r -d '' splash; do
+            case "$splash" in
+              */drawable-land-*) cp "$TMP_LANDSCAPE" "$splash" ;;
+              */drawable-port-*) cp "$TMP_PORTRAIT" "$splash" ;;
+              *) cp "$TMP_PORTRAIT" "$splash" ;;
+            esac
+          done < <(find "$RES" -type f -name 'splash.png' -print0)
+
+          cp "$TMP_PORTRAIT" "$RES/drawable/splash.png"
+
+          PORTRAIT_TARGET="$(find "$RES" -type f -path '*/drawable-port-*/*' -name 'splash.png' -print -quit)"
+          LANDSCAPE_TARGET="$(find "$RES" -type f -path '*/drawable-land-*/*' -name 'splash.png' -print -quit)"
+          if [[ -z "$PORTRAIT_TARGET" ]]; then
+            mkdir -p "$RES/drawable-port-xxhdpi"
+            PORTRAIT_TARGET="$RES/drawable-port-xxhdpi/splash.png"
+          fi
+          if [[ -z "$LANDSCAPE_TARGET" ]]; then
+            mkdir -p "$RES/drawable-land-xxhdpi"
+            LANDSCAPE_TARGET="$RES/drawable-land-xxhdpi/splash.png"
+          fi
+          cp "$TMP_PORTRAIT" "$PORTRAIT_TARGET"
+          cp "$TMP_LANDSCAPE" "$LANDSCAPE_TARGET"
+
+          python3 - "$TMP_PORTRAIT" "$TMP_LANDSCAPE" <<'PY'
+          import struct
+          import sys
+
+          expected = [(1080, 1920), (1920, 1080)]
+          for filename, dimensions in zip(sys.argv[1:], expected):
+              with open(filename, "rb") as image:
+                  header = image.read(24)
+              if header[:8] != b"\x89PNG\r\n\x1a\n":
+                  raise SystemExit(f"Invalid PNG output: {filename}")
+              actual = struct.unpack(">II", header[16:24])
+              if actual != dimensions:
+                  raise SystemExit(f"Wrong image dimensions for {filename}: {actual}, expected {dimensions}")
+          PY
+
+          test -s "$RES/mipmap-xxxhdpi/ic_launcher.png"
+          test -s "$RES/drawable/splash.png"
+          test -s "$PORTRAIT_TARGET"
+          test -s "$LANDSCAPE_TARGET"
+          echo "Applied Shawarma launcher icon, adaptive icon, portrait splash, and landscape splash."
+
+      - name: Set up Java 21 for Gradle
+        uses: actions/setup-java@v6.1.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build debug APK
+        run: chmod +x android/gradlew && cd android && ./gradlew --no-daemon assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shawarma-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
