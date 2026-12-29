@@ -45,7 +45,7 @@ def soft_light(n, cx, cy, rx, ry, steps=36, blur=0.05):
     return lay.filter(ImageFilter.GaussianBlur(rx * blur))
 
 
-def build(n, pad, globe_scale=0.74):
+def build(n, pad, globe_scale=0.74, pedestal=True):
     """The icon art at n px, with `pad` of the canvas as margin."""
     base = vgrad(n, INK_TOP, INK_BOT, 1.15).convert("RGBA")
     R = n * (0.5 - pad) * globe_scale
@@ -55,19 +55,20 @@ def build(n, pad, globe_scale=0.74):
     halo = soft_light(n, cx, cy - R * 0.1, R * 1.5, R * 1.5)
     base = Image.composite(Image.new("RGB", (n, n), GLOW), base, halo.point(lambda v: int(v * 0.55)))
 
-    # ---- pedestal ----
-    pw_top, pw_bot, ph = R * 0.62, R * 0.80, R * 0.34
-    py = cy + R * 0.90
-    ped = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    pd = ImageDraw.Draw(ped)
-    pd.polygon([(cx - pw_top, py), (cx + pw_top, py), (cx + pw_bot, py + ph), (cx - pw_bot, py + ph)],
-               fill=(11, 19, 46, 255))
-    pd.rounded_rectangle([cx - pw_bot, py + ph - R * 0.05, cx + pw_bot, py + ph],
-                         radius=R * 0.05, fill=(11, 19, 46, 255))
-    pd.polygon([(cx - pw_top * 0.99, py + R * 0.012), (cx + pw_top * 0.99, py + R * 0.012),
-                (cx + pw_top * 1.02, py + R * 0.055), (cx - pw_top * 1.02, py + R * 0.055)],
-               fill=GOLD + (235,))
-    base = Image.alpha_composite(base, ped)
+    # ---- pedestal (icon only: at splash size the stand reads as a stray bar) ----
+    if pedestal:
+      pw_top, pw_bot, ph = R * 0.62, R * 0.80, R * 0.34
+      py = cy + R * 0.90
+      ped = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+      pd = ImageDraw.Draw(ped)
+      pd.polygon([(cx - pw_top, py), (cx + pw_top, py), (cx + pw_bot, py + ph), (cx - pw_bot, py + ph)],
+                 fill=(11, 19, 46, 255))
+      pd.rounded_rectangle([cx - pw_bot, py + ph - R * 0.05, cx + pw_bot, py + ph],
+                           radius=R * 0.05, fill=(11, 19, 46, 255))
+      pd.polygon([(cx - pw_top * 0.99, py + R * 0.012), (cx + pw_top * 0.99, py + R * 0.012),
+                  (cx + pw_top * 1.02, py + R * 0.055), (cx - pw_top * 1.02, py + R * 0.055)],
+                 fill=GOLD + (235,))
+      base = Image.alpha_composite(base, ped)
 
     # ---- glass body: vertical gradient clipped to a circle ----
     body = vgrad(n, (54, 148, 190), (6, 24, 48), 1.25).convert("RGBA")
@@ -188,8 +189,8 @@ def main():
     save(rounded(build(1024 * S, 0.055), 1024, 0.225), "resources/icon.png")
     save(rounded(build(1024 * S, 0.115), 1024, 0.225), "resources/icon-foreground.png")
     save(Image.new("RGBA", (1024, 1024), INK_BOT + (255,)), "resources/icon-background.png")
-    save(build(2732, 0.055, 0.62).convert("RGB"), "resources/splash.png")
-    save(build(2732, 0.055, 0.58).convert("RGB"), "resources/splash-dark.png")
+    save(build(2732, 0.06, 0.66, pedestal=False).convert("RGB"), "resources/splash.png")
+    save(build(2732, 0.06, 0.62, pedestal=False).convert("RGB"), "resources/splash-dark.png")
 
 
 if __name__ == "__main__":
