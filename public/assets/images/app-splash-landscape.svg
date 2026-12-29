@@ -38,9 +38,8 @@
 
   <!-- snow globe -->
   <g transform="translate(960 520) scale(0.82)">
-    <!-- pedestal -->
-    <path d="M-118 330 H118 L142 372 H-142 Z" fill="#16294E"/>
-    <rect x="-118" y="322" width="236" height="14" fill="#FCDCA0"/><rect x="-142" y="372" width="284" height="6" fill="#0B132E" fill-opacity=".8"/>
+    <!-- no pedestal here: at splash size the stand read as a stray gold bar.
+         The launcher icon keeps it, where it sits inside the mask and reads as a base. -->
     <!-- glass -->
     <circle cx="0" cy="0" r="250" fill="url(#glass)"/>
     <circle cx="0" cy="0" r="250" fill="url(#floor)"/>
