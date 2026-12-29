@@ -3,20 +3,25 @@ import { homePage } from '../../src/ui/pages/home-page';
 import { splashPage } from '../../src/ui/pages/splash-page';
 
 /**
- * The identity tests. The white "clean" theme was replaced by the icy New Year
- * theme, so these assert the new promise instead of the old one. What stays
- * constant is the roster: exactly the two retained games, and none of the
- * retired ones.
+ * The identity tests. The UI was rebuilt from the ground up, so these assert the
+ * new structure rather than the previous shell's class names. What stays constant
+ * is the roster: exactly the two retained games, and none of the retired ones.
  */
-describe('icy new year identity', () => {
-  it('renders exactly the two retained games and none of the retired ones', () => {
+describe('the world screen', () => {
+  it('offers exactly the two retained games and none of the retired ones', () => {
     const markup = homePage();
-    expect(markup).toContain('modern-home');
+    expect(markup).toContain('class="world"');
     expect(markup).toContain('data-open-game="art-studio"');
     expect(markup).toContain('data-open-game="memory-garden"');
     expect(markup).not.toContain('ball-sort');
     expect(markup).not.toContain('arrow-puzzle');
     expect(markup.match(/data-open-game=/g) ?? []).toHaveLength(2);
+  });
+
+  it('is one panel per idea, not a card grid', () => {
+    const markup = homePage();
+    expect((markup.match(/class="panel /g) ?? []).length).toBeGreaterThanOrEqual(4);
+    expect(markup).not.toContain('game-grid');
   });
 
   it('greets منوش by name and carries the New Year framing', () => {
@@ -26,16 +31,22 @@ describe('icy new year identity', () => {
     expect(markup).toContain('id="countdown-slot"');
   });
 
-  it('never letter-spaces Arabic, which would break the letter joins', () => {
-    // A guard against a regression that is invisible in code review and very
-    // visible on the phone.
+  it('reaches every place from the tab bar', () => {
     const markup = homePage();
-    expect(markup).not.toMatch(/letter-spacing:\s*[0-9]/);
+    expect(markup).toContain('data-go-home');
+    expect(markup).toContain('data-go-letter');
+    expect(markup).toContain('data-go-settings');
   });
 
-  it('uses a short splash that is not the retired village copy', () => {
+  it('never letter-spaces Arabic, which would break the letter joins', () => {
+    // Invisible in code review, very visible on a phone.
+    expect(homePage()).not.toMatch(/letter-spacing:\s*[0-9]/);
+    expect(splashPage()).not.toMatch(/letter-spacing:\s*[0-9]/);
+  });
+
+  it('boots on the new splash, not the retired village copy', () => {
     const markup = splashPage();
-    expect(markup).toContain('clean-splash');
+    expect(markup).toContain('class="boot"');
     expect(markup).not.toContain('winter-world');
     expect(markup).not.toContain('قرية');
   });

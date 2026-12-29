@@ -12,6 +12,7 @@ import { splashPage } from '../ui/pages/splash-page';
 import { gamePage } from '../ui/pages/game-page';
 import { stagesPage } from '../ui/pages/stages-page';
 import { settingsPage } from '../ui/pages/settings-page';
+import { letterPage } from '../ui/pages/letter-page';
 import type { ArtStudio } from '../games/art-studio/art-studio';
 import type { MemoryGardenGame } from '../games/memory-garden/memory-garden';
 import { showToast } from '../ui/notifications/toast';
@@ -154,6 +155,7 @@ export class App {
     let memoryGardenMode: MemoryMode = 'normal';
     if (route.name === 'home') audio.playScene('home');
     if (route.name === 'settings') page = settingsPage;
+    if (route.name === 'letter') page = letterPage;
 
     if (route.name === 'game') {
       const game = games.find(item => item.id === route.gameId);
@@ -197,6 +199,13 @@ export class App {
       button.addEventListener('click', () => {
         audio.play('tap');
         this.router.home();
+      });
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-go-letter]').forEach(button => {
+      button.addEventListener('click', () => {
+        audio.play('tap');
+        this.router.navigate({ name: 'letter' });
       });
     });
 

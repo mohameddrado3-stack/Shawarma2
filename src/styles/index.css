@@ -1,8 +1,10 @@
 @import './fonts.css';
 @import './reset.css';
 @import './variables.css';
+/* The two games still rely on a handful of shared chrome classes from these two
+   sheets (icon-button, eyebrow, game-topbar). They load before the shell so the
+   shell always wins where the two disagree. */
 @import './typography.css';
 @import './global.css';
-@import './responsive.css';
-@import '../ui/notifications/toast.css';
-@import './icy-theme.css';
+/* The rebuilt UI. Last on purpose. */
+@import '../ui/shell/shell.css';

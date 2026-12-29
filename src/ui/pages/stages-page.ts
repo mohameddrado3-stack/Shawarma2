@@ -3,6 +3,7 @@ import { GAME_STAGE_LIMITS } from '../../data/game-limits';
 import { getMemoryBestStarsByMode } from '../../games/memory-garden/record-store';
 import { progress } from '../../core/progress-manager';
 import type { MemoryMode } from '../../games/memory-garden/types';
+import { ICON_BACK } from '../shell/chrome';
 
 export const STAGE_PAGE_SIZE = 100;
 export interface StagePageBounds { page: number; totalPages: number; startStage: number; endStage: number; }
@@ -27,6 +28,7 @@ export function stagesPage(game: GameInfo, mode: MemoryMode = 'normal', requeste
   const stageCount = getGameStageCount(game, state.unlockedStage);
   const bounds = getStagePageBounds(stageCount, requestedPage);
   const bestStarsByMode = game.id === 'memory-garden' ? getMemoryBestStarsByMode(mode) : null;
+
   const tiles = stageCount
     ? Array.from({ length: bounds.endStage - bounds.startStage + 1 }, (_, index) => {
         const n = bounds.startStage + index;
@@ -34,32 +36,48 @@ export function stagesPage(game: GameInfo, mode: MemoryMode = 'normal', requeste
         const unlocked = n <= state.unlockedStage;
         const stars = bestStarsByMode?.[String(n)] ?? state.bestStars[String(n)] ?? 0;
         const classes = `stage-tile ${complete ? 'is-complete' : ''} ${unlocked ? 'is-open' : 'is-locked'}`;
+        const label = complete ? '★'.repeat(stars) + '☆'.repeat(Math.max(0, 3 - stars)) : unlocked ? '' : 'مقفولة';
         if (game.id === 'memory-garden') {
           return `<button type="button" class="${classes}" data-play-memory-stage="${n}" data-memory-mode="${mode}" ${unlocked ? '' : 'disabled'} aria-label="${unlocked ? 'ابدئي' : 'مقفولة'} مرحلة ${n}">
-            <span class="stage-number">${n}</span><span class="stage-stars">${complete ? '★'.repeat(stars) + '☆'.repeat(3-stars) : unlocked ? 'ابدئي' : 'مقفولة'}</span>
+            <span class="stage-number">${n}</span><span class="stage-stars">${label}</span>
           </button>`;
         }
-        return `<div class="${classes}" aria-label="مرحلة ${n}"><span class="stage-number">${n}</span><span class="stage-stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span></div>`;
+        return `<div class="${classes}" aria-label="مرحلة ${n}"><span class="stage-number">${n}</span><span class="stage-stars">${label}</span></div>`;
       }).join('')
     : '<div class="stage-note">مفيش مراحل متاحة دلوقتي.</div>';
 
-  const totalLabel = game.id === 'memory-garden' ? '18+ مرحلة' : game.plannedStages ? game.plannedStages + ' مرحلة' : 'تحديات';
-  const note = game.id === 'memory-garden'
-    ? 'أول 18 مرحلة بتزوّد عدد الأزواج تدريجيًا لحد 24 بطاقة. بعد كده بتكمّلي بمستويات جديدة وترتيبات مختلفة.'
-    : 'تحديات الرسم موجودة جوه الاستوديو، وتقدري تفتحيها من صفحة اللعبة.';
-  const pagination = bounds.totalPages > 1
-    ? `<nav class="stage-pagination" aria-label="التنقل بين صفحات المراحل">
+  const pager = bounds.totalPages > 1
+    ? `<nav class="pager" aria-label="التنقل بين الصفحات">
         <button type="button" data-stage-page="${bounds.page - 1}" data-stage-game="${game.id}" data-stage-mode="${mode}" ${bounds.page === 0 ? 'disabled' : ''}>السابق</button>
-        <span>صفحة ${bounds.page + 1} من ${bounds.totalPages}<small>المراحل ${bounds.startStage}–${bounds.endStage}</small></span>
+        <span>${bounds.startStage}–${bounds.endStage} من ${stageCount}</span>
         <button type="button" data-stage-page="${bounds.page + 1}" data-stage-game="${game.id}" data-stage-mode="${mode}" ${bounds.page >= bounds.totalPages - 1 ? 'disabled' : ''}>التالي</button>
       </nav>`
     : '';
 
-  return `<main class="subpage stages-page">
-    <header class="subpage-header"><button class="icon-button home-button" data-go-home aria-label="الرئيسية"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg></button><span class="eyebrow">${game.title}</span><span class="stage-total">${totalLabel}</span></header>
-    <section class="stages-heading"><p class="eyebrow">تقدّمك</p><h1>المراحل</h1><p>${game.id === 'memory-garden' ? mode === 'timed' ? 'وضع تحدي الوقت.' : 'وضع اللعب الهادي من غير وقت.' : 'تحديات الرسم اللي تقدري تكمّليها من الاستوديو.'}</p></section>
-    <section class="stage-grid">${tiles}</section>
-    ${pagination}
-    <p class="stage-footer">${note}</p>
+  const modes = game.id === 'memory-garden'
+    ? `<div class="mode-row">
+        <button type="button" class="mode ${mode === 'normal' ? 'is-on' : ''}" data-memory-mode-select="normal">من غير وقت</button>
+        <button type="button" class="mode ${mode === 'timed' ? 'is-on' : ''}" data-memory-mode-select="timed">تحدي الوقت</button>
+      </div>`
+    : '';
+
+  const note = game.id === 'memory-garden'
+    ? 'أول 18 مرحلة بيزيدوا في عدد الأزواج لحد 24 بطاقة. بعد كده بتكمّلي بترتيبات جديدة.'
+    : 'تحديات الرسم جوه الاستوديو، وتقدري تفتحيها من صفحة اللعبة.';
+
+  return `<main class="screen">
+    <header class="screen-head">
+      <button class="back" data-go-home aria-label="رجوع">${ICON_BACK}</button>
+      <span class="head-label">${game.title}</span>
+      <span class="head-count">${stageCount} مرحلة</span>
+    </header>
+    <div class="screen-body">
+      <h1 class="page-title">المراحل</h1>
+      <p class="page-note">${game.id === 'memory-garden' ? 'كل مرحلة بتفتح اللي بعدها. تقدري ترجعي لأي مرحلة خلصتيها وقت ما تحبي.' : 'اختاري مرحلة من الاستوديو.'}</p>
+      ${modes}
+      <div class="stage-grid">${tiles}</div>
+      ${pager}
+      <p class="foot-note">${note}</p>
+    </div>
   </main>`;
 }
