@@ -130,19 +130,14 @@ export class MemoryGardenGame {
       <main class="game-screen memory-garden-screen">
         <header class="game-topbar memory-topbar">
           <button class="icon-button home-button" data-memory-home aria-label="الرئيسية">${HOME_ICON}</button>
-          <div class="level-title"><span class="eyebrow">حديقة الذاكرة</span><strong>المرحلة ${this.level.id}</strong></div>
-          <button class="memory-stage-button" data-memory-stages>المراحل</button>
+          <div class="level-title"><span class="eyebrow">حديقة الذاكرة · ${modeLabel}</span><strong>المرحلة ${this.level.id}</strong></div>
+          <button class="memory-stage-button is-quiet" data-memory-stages>المراحل</button>
         </header>
 
-        <section class="memory-mode-row">
-          <span class="memory-mode-pill">${modeLabel}</span>
-          <span class="memory-pair-progress"><b id="memory-pairs">${snapshot.matchedPairIds.length}</b> / ${this.level.pairCount} زوج</span>
-        </section>
-
         <section class="memory-stats" aria-label="إحصائيات المرحلة">
+          <div class="memory-stat"><span>الأزواج</span><strong><b id="memory-pairs">${snapshot.matchedPairIds.length}</b> / ${this.level.pairCount}</strong></div>
           <div class="memory-stat"><span>المحاولات</span><strong id="memory-attempts">${snapshot.attempts}</strong></div>
-          ${timerLabel}
-          <div class="memory-stat"><span>البطاقات</span><strong>${this.level.cards.length}</strong></div>
+          ${timerLabel || `<div class="memory-stat"><span>البطاقات</span><strong>${this.level.cards.length}</strong></div>`}
         </section>
 
         <section class="memory-board-frame">

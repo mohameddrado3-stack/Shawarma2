@@ -10,6 +10,10 @@
   padding-bottom: calc(76px + var(--safe-bottom));
   background: var(--ground);
 }
+.game-screen {
+  min-height: 100svh;
+  background: var(--ground);
+}
 .screen {
   min-height: 100svh;
   display: flex;
