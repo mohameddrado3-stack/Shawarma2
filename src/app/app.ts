@@ -115,9 +115,9 @@ export class App {
   }
 
   private renderGameLoading(title: string, stage: number): string {
-    return `<div class="game-loading" id="game-loading" role="status" aria-live="polite">
-      <span class="game-loading-spinner" aria-hidden="true"></span>
-      <strong>بنجهز ${title}...</strong>
+    return `<div class="status-block" id="game-loading" role="status" aria-live="polite">
+      <span class="status-line" aria-hidden="true"><i></i></span>
+      <strong>بنجهز ${title}</strong>
       <small>بنفتح المرحلة ${stage}.</small>
     </div>`;
   }
@@ -130,12 +130,14 @@ export class App {
     loading.replaceChildren();
     const title = document.createElement('strong');
     title.textContent = message;
+    const hint = document.createElement('small');
+    hint.textContent = 'لو اتكررت، اقفلي التطبيق وافتحيه تاني.';
     const home = document.createElement('button');
     home.type = 'button';
     home.className = 'secondary-button';
     home.textContent = 'الرجوع للرئيسية';
     home.addEventListener('click', () => this.router.home(), { once: true });
-    loading.append(title, home);
+    loading.append(title, hint, home);
   }
 
   private render(route: AppRoute): void {
@@ -163,7 +165,7 @@ export class App {
       if (game?.id === 'memory-garden' && route.stage !== undefined) {
         memoryGardenStage = route.stage;
         memoryGardenMode = route.mode === 'timed' ? 'timed' : 'normal';
-        page = () => `<main class="game-screen memory-garden-screen" id="memory-garden-root">${this.renderGameLoading('حديقة الذاكرة', memoryGardenStage!)}</main>`;
+        page = () => `<main class="screen memory-garden-screen" id="memory-garden-root">${this.renderGameLoading('حديقة الذاكرة', memoryGardenStage!)}</main>`;
       } else {
         page = game ? () => gamePage(game) : homePage;
       }
@@ -199,6 +201,14 @@ export class App {
       button.addEventListener('click', () => {
         audio.play('tap');
         this.router.home();
+      });
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-scroll-games]').forEach(button => {
+      button.addEventListener('click', () => {
+        audio.play('tap');
+        const firstPoster = this.root.querySelector<HTMLElement>('.poster');
+        if (firstPoster) firstPoster.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
 
@@ -324,14 +334,10 @@ export class App {
 
   private showStartupError(): void {
     this.screens.render(() => `
-      <main class="splash-screen startup-error" role="alert">
-        <div class="splash-emblem" aria-hidden="true">
-          <svg viewBox="0 0 64 64"><path d="M10 10h17v17H10zM37 10h17v17H37zM10 37h17v17H10zM37 37h17v17H37z"/></svg>
-        </div>
-        <p class="eyebrow">شاورما</p>
+      <main class="boot" role="alert">
         <h1>حصلت مشكلة في فتح الشاشة</h1>
-        <p class="splash-caption">اقفلي التطبيق وافتحيه تاني. لو المشكلة اتكررت، ابعتي لنا لقطة للشاشة.</p>
-        <button class="primary-button" id="startup-retry" type="button">إعادة المحاولة</button>
+        <small>اقفلي التطبيق وافتحيه تاني. لو المشكلة اتكررت، ابعتي لنا لقطة للشاشة.</small>
+        <button class="btn btn--primary" id="startup-retry" type="button" style="margin-top:var(--s7);min-width:200px">إعادة المحاولة</button>
       </main>`);
     this.root.querySelector<HTMLButtonElement>('#startup-retry')
       ?.addEventListener('click', () => window.location.reload(), { once: true });

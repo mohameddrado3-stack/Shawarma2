@@ -6,7 +6,7 @@ export function settingsPage(): string {
   const music = Math.round(settings.musicVolume * 100);
   const effects = Math.round(settings.effectsVolume * 100);
 
-  return `<main class="screen">
+  return `<main class="screen screen-enter has-tabs">
     <header class="screen-head">
       <button class="back" data-go-home aria-label="رجوع">${ICON_BACK}</button>
       <span class="head-label">الإعدادات</span>
@@ -31,13 +31,13 @@ export function settingsPage(): string {
         <input class="slider" id="effects-volume" type="range" min="0" max="100" value="${effects}" aria-label="مستوى المؤثرات">
       </div>
 
-      <div class="actions" style="margin-top:24px">
-        <button class="action ${settings.muted ? '' : 'action--primary'}" id="mute-toggle" aria-pressed="${settings.muted}">
-          <span>${settings.muted ? 'رجّعي الصوت' : 'اكتمي كل الأصوات'}</span>
+      <div class="actions" style="margin-top:var(--s6)">
+        <button class="btn ${settings.muted ? 'btn--soft' : 'btn--primary'}" id="mute-toggle" aria-pressed="${settings.muted}">
+          ${settings.muted ? 'رجّعي الصوت' : 'اكتمي كل الأصوات'}
         </button>
       </div>
 
-      <div class="offline-line"><i aria-hidden="true"></i><span>كل حاجة شغالة من غير إنترنت</span></div>
+      <div class="offline-line">كل حاجة شغالة من غير إنترنت</div>
       <p class="foot-note">تقدمك ورسوماتك محفوظين على نفس الجهاز، ومش بيتزامنوا مع أي حاجة تانية.</p>
     </div>
     ${tabbar('settings')}

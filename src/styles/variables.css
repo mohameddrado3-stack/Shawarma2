@@ -1,39 +1,63 @@
-/* Tokens shared with the two games' own stylesheets. The shell defines its own
-   richer set in shell.css; these are the names the games already reference, kept
-   alive and re-pointed at the new palette so a game never renders against a
-   colour that no longer exists. */
+/* Shawarma design tokens (v2). Every number here comes from
+   /workspace/design/system.md; screens must not invent their own. */
 :root {
   color-scheme: dark;
 
-  --night: #04070f;
-  --night-soft: #080d1c;
-  --panel: #0d1526;
-  --panel-soft: #14203a;
+  /* palette */
+  --ground: #0B0710;
+  --surface: #120C19;
+  --surface-2: #171021;
+  --text: #F7F2F8;
+  --text-2: #B6A9BD;
+  --text-3: #7B6E84;
+  --hair: rgba(255, 255, 255, .09);
+  --soft: rgba(255, 255, 255, .06);
+  --soft-2: rgba(255, 255, 255, .10);
+  --accent: #FF7A59;
+  --accent-ink: #16060A;
 
-  --frost: #f2faff;
-  --frost-dim: #b9d2e4;
-  --muted: #7b93a8;
-  --muted-strong: #b9d2e4;
-  --faint: #55697c;
+  /* type */
+  --font: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-11: 11px; --fs-13: 13px; --fs-15: 15px; --fs-17: 17px;
+  --fs-20: 20px; --fs-24: 24px; --fs-32: 32px; --fs-44: 44px; --fs-56: 56px;
+  --lh-body: 1.75; --lh-label: 1.45; --lh-display: 1.24;
 
-  --ice-1: #d8f2ff;
-  --ice-2: #7fd3f5;
-  --ice-3: #3fa3cd;
-  --ice-4: #10405c;
+  /* space */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px;
+  --s6: 24px; --s7: 32px; --s8: 40px; --s9: 56px; --s10: 72px;
+  --gutter: 24px;
 
-  --gold: #ffd48a;
-  --gold-soft: #e8ab52;
-  --rose: #ff9ec0;
-  --aqua: #7fd3f5;
-  --lilac: #9be0d0;
-  --mint: #9be0d0;
+  /* shape + motion */
+  --r-hair: 2px; --r-card: 10px; --r-sheet: 16px; --r-pill: 999px;
+  --t-tap: 180ms; --t-screen: 320ms;
+  --ease: cubic-bezier(.2, .8, .2, 1);
 
-  --line: rgba(150, 200, 230, 0.16);
-  --line-strong: rgba(150, 200, 230, 0.34);
-  --shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
-  --inset-top: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-
-  --radius-xl: 3px;
+  /* legacy names the two games' stylesheets reference, re-pointed at v2 so a
+     game never renders against a colour that no longer exists */
+  --night: var(--ground);
+  --night-soft: #0F0A15;
+  --panel: var(--surface);
+  --panel-soft: var(--surface-2);
+  --frost: var(--text);
+  --frost-dim: var(--text-2);
+  --muted: var(--text-3);
+  --muted-strong: var(--text-2);
+  --faint: #5F5468;
+  --ice-1: #F7F2F8;
+  --ice-2: #FF7A59;
+  --ice-3: #C2603F;
+  --ice-4: #2A1A18;
+  --gold: #FFB08A;
+  --gold-soft: #E98B65;
+  --rose: #FF7A59;
+  --aqua: #FFB08A;
+  --lilac: #D8A0A8;
+  --mint: #C9B3B8;
+  --line: var(--hair);
+  --line-strong: rgba(255, 255, 255, .18);
+  --shadow: none;
+  --inset-top: none;
+  --radius-xl: var(--r-card);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }

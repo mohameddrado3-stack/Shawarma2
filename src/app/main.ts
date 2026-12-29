@@ -5,8 +5,9 @@ import { mountSky } from '../core/sky';
 const root = document.querySelector<HTMLDivElement>('#app');
 if (!root) throw new Error('App root element was not found');
 
-// Mounted on <body>, not inside #app, so re-rendering a screen cannot remove it.
-mountSky();
+// The v2 system draws on flat ground: no gradient field, no decorative canvas.
+// The sky module stays in the tree for the games that still want it.
+void mountSky;
 
 new App(root).start();
 

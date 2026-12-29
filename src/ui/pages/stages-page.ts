@@ -3,7 +3,7 @@ import { GAME_STAGE_LIMITS } from '../../data/game-limits';
 import { getMemoryBestStarsByMode } from '../../games/memory-garden/record-store';
 import { progress } from '../../core/progress-manager';
 import type { MemoryMode } from '../../games/memory-garden/types';
-import { ICON_BACK } from '../shell/chrome';
+import { ICON_BACK, tabbar } from '../shell/chrome';
 
 export const STAGE_PAGE_SIZE = 100;
 export interface StagePageBounds { page: number; totalPages: number; startStage: number; endStage: number; }
@@ -36,7 +36,7 @@ export function stagesPage(game: GameInfo, mode: MemoryMode = 'normal', requeste
         const unlocked = n <= state.unlockedStage;
         const stars = bestStarsByMode?.[String(n)] ?? state.bestStars[String(n)] ?? 0;
         const classes = `stage-tile ${complete ? 'is-complete' : ''} ${unlocked ? 'is-open' : 'is-locked'}`;
-        const label = complete ? '★'.repeat(stars) + '☆'.repeat(Math.max(0, 3 - stars)) : unlocked ? '' : 'مقفولة';
+        const label = complete ? '★'.repeat(stars) + '☆'.repeat(Math.max(0, 3 - stars)) : '';
         if (game.id === 'memory-garden') {
           return `<button type="button" class="${classes}" data-play-memory-stage="${n}" data-memory-mode="${mode}" ${unlocked ? '' : 'disabled'} aria-label="${unlocked ? 'ابدئي' : 'مقفولة'} مرحلة ${n}">
             <span class="stage-number">${n}</span><span class="stage-stars">${label}</span>
@@ -65,7 +65,7 @@ export function stagesPage(game: GameInfo, mode: MemoryMode = 'normal', requeste
     ? 'أول 18 مرحلة بيزيدوا في عدد الأزواج لحد 24 بطاقة. بعد كده بتكمّلي بترتيبات جديدة.'
     : 'تحديات الرسم جوه الاستوديو، وتقدري تفتحيها من صفحة اللعبة.';
 
-  return `<main class="screen">
+  return `<main class="screen screen-enter has-tabs">
     <header class="screen-head">
       <button class="back" data-go-home aria-label="رجوع">${ICON_BACK}</button>
       <span class="head-label">${game.title}</span>
@@ -79,5 +79,6 @@ export function stagesPage(game: GameInfo, mode: MemoryMode = 'normal', requeste
       ${pager}
       <p class="foot-note">${note}</p>
     </div>
+    ${tabbar('home')}
   </main>`;
 }

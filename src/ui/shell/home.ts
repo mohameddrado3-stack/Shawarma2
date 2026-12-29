@@ -1,19 +1,42 @@
 import { games } from '../../data/games';
 import { progress } from '../../core/progress-manager';
-import { countdownTo, newYearMoment } from '../../core/season';
-import { INTRO_ART, MARK, tabbar } from './chrome';
+import { newYearMoment } from '../../core/season';
+import { ART_LINE, GLOBE, MEMORY_LINE, tabbar } from './chrome';
 
 /** One ticker for the app; it clears itself as soon as the home screen leaves the DOM. */
 let countdownTimer = 0;
 
+const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+function unit(value: number, label: string): string {
+  return `<div class="unit"><b>${value}</b><small>${label}</small></div>`;
+}
+
+/** The clock is three numbers with their labels, separated by hairline dots. */
 function paintCountdown(slot: HTMLElement): void {
   const target = newYearMoment();
   if (!target) {
-    slot.innerHTML = '<div class="countdown is-now"><span class="countdown-label">رأس السنة</span><span class="countdown-value">كل سنة وانتي طيبة يا منوش</span></div>';
+    slot.innerHTML = `<div class="clock is-now">
+      <p class="clock-label">رأس السنة</p>
+      <div class="units">${unit(0, 'كل سنة وانتي طيبة يا منوش')}</div>
+    </div>`;
     return;
   }
-  const state = countdownTo(target);
-  slot.innerHTML = `<div class="countdown"><span class="countdown-label">${state.label}</span><span class="countdown-value">${state.value}</span></div>`;
+  const total = Math.max(0, Math.floor((target.getTime() - Date.now()) / 1000));
+  const days = Math.floor(total / 86400);
+  const hours = Math.floor((total % 86400) / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+
+  let parts: string[];
+  if (days >= 1) parts = [unit(days, 'يوم'), unit(hours, 'ساعة'), unit(minutes, 'دقيقة')];
+  else if (hours >= 1) parts = [unit(hours, 'ساعة'), unit(minutes, 'دقيقة'), unit(seconds, 'ثانية')];
+  else parts = [unit(minutes, 'دقيقة'), unit(seconds, 'ثانية')];
+
+  slot.innerHTML = `<div class="clock">
+    <p class="clock-label">فاضل على رأس السنة</p>
+    <div class="units">${parts.join('<span class="sep" aria-hidden="true"></span>')}</div>
+  </div>`;
 }
 
 export function startHomeCountdown(): void {
@@ -30,69 +53,68 @@ export function startHomeCountdown(): void {
   countdownTimer = window.setInterval(paint, 1000);
 }
 
-function gamePanel(id: string, order: number): string {
+function heroDate(): string {
+  const target = newYearMoment();
+  if (!target) return 'كل سنة وانتي طيبة';
+  return `${target.getDate()} ${MONTHS[target.getMonth()]} ${target.getFullYear()}`;
+}
+
+function gamePoster(id: string, order: number): string {
   const game = games.find((item) => item.id === id);
   if (!game) return '';
   const state = progress.getGame(game.id);
   const done = state.completedStages.length;
   const total = game.plannedStages ?? 0;
   const pct = total > 0 ? Math.min(100, (done / total) * 100) : 0;
+  const art = game.id === 'art-studio' ? ART_LINE : MEMORY_LINE;
 
-  return `<section class="panel panel-game" style="--tint:${game.theme === 'theme-rose' ? '#FF9EC0' : '#7FD3F5'}">
-    <span class="game-index" aria-hidden="true">${String(order).padStart(2, '0')}</span>
-    <div class="game-bleed" aria-hidden="true">${game.art}</div>
-    <div class="game-foot">
-      <p class="game-kicker">${game.subtitle}</p>
-      <h2 class="game-title">${game.title}</h2>
-      <p class="game-sub">${game.description}</p>
-      <div class="game-meter">
-        <span>${done} مكتملة</span>
-        <span class="bar"><i style="width:${pct}%"></i></span>
-        <span>${total || '—'}</span>
-      </div>
-      <button type="button" class="game-cta" data-open-game="${game.id}">
-        <span>ادخلي اللعبة</span><b aria-hidden="true">←</b>
-      </button>
+  return `<section class="poster">
+    <span class="poster-index" aria-hidden="true">${String(order).padStart(2, '0')}</span>
+    <div class="poster-art" aria-hidden="true">${art}</div>
+    <p class="poster-kicker">${game.subtitle}</p>
+    <h2 class="poster-title">${game.title}</h2>
+    <p class="poster-sub">${game.description}</p>
+    <div class="meter">
+      <span>${done} مكتملة</span>
+      <span class="track" aria-hidden="true"><i style="width:${pct}%"></i></span>
+      <span>${total || '—'}</span>
     </div>
+    <button type="button" class="poster-cta" data-open-game="${game.id}">
+      <span>ادخلي اللعبة</span><b aria-hidden="true">←</b>
+    </button>
   </section>`;
 }
 
 export function homePage(): string {
-  const completed = progress.getCompletedCount();
-  const baseTarget = progress.getBaseStageTargetCount();
-
   return `<div class="world" id="world">
-    <section class="panel panel-intro">
-      <div class="intro-bar">
-        <div class="wordmark">${MARK}<span>شاورما</span></div>
-        <span class="intro-season">هدية رأس السنة</span>
+    <section class="hero-panel">
+      <div class="bar">
+        <span class="brand">شاورما</span>
+        <span class="chip">هدية رأس السنة</span>
       </div>
-      <div class="intro-main">
-        <p class="intro-hello">عالم صغير، معمول عشانك إنتي</p>
-        <h1 class="display"><span class="line">كل سنة وانتي طيبة</span><em>يا منوش</em></h1>
-        <div id="countdown-slot"></div>
-        <p class="intro-note">جوه العالم ده لعبتين، واحدة للرسم وواحدة للذاكرة. كل حاجة بتتحفظ على جهازك، وكل حاجة بتشتغل من غير إنترنت.</p>
-        <div class="intro-hint">
-          <span>انزلي تحت</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5 12 15.5 18 9.5"/></svg>
-        </div>
+      <div class="head">
+        <p class="date">${heroDate()}</p>
+        <h1 class="display"><span>كل سنة</span><span>وانتي طيبة</span><em>يا منوش</em></h1>
       </div>
-      <div class="intro-art" aria-hidden="true">${INTRO_ART}</div>
+      <div id="countdown-slot"></div>
+      <div class="object" aria-hidden="true">${GLOBE}</div>
+      <div class="actions">
+        <button type="button" class="btn btn--primary" data-scroll-games>افتحي هديتك</button>
+        <button type="button" class="btn btn--soft" data-go-letter>الكلام اللي كتبته لك</button>
+      </div>
+      <p class="foot">بتشتغل من غير إنترنت · كل حاجة محفوظة على جهازك</p>
     </section>
 
-    ${gamePanel('art-studio', 1)}
-    ${gamePanel('memory-garden', 2)}
+    ${gamePoster('art-studio', 1)}
+    ${gamePoster('memory-garden', 2)}
 
-    <section class="panel panel-letter">
-      <button type="button" class="letter-open" data-go-letter>
-        <small>قبل ما تلعبي</small>
-        <strong>فيه كلمتين<br>مكتوبين لك</strong>
-        <p>حاجة صغيرة على جنب، تفتحيها وقت ما تحبي.</p>
-        <span>افتحي الرسالة ←</span>
-      </button>
+    <section class="letter-teaser">
+      <small>قبل ما تلعبي</small>
+      <strong>فيه كلمتين<br>مكتوبين لك</strong>
+      <p>حاجة صغيرة على جنب، تفتحيها وقت ما تحبي.</p>
+      <button type="button" data-go-letter>افتحي الرسالة ←</button>
     </section>
 
-    <div class="welcome-toast" id="welcome" role="status" aria-live="polite">أهلاً بيكي يا منوش ❄️</div>
     ${tabbar('home')}
   </div>`;
 }
