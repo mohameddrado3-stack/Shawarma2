@@ -100,7 +100,6 @@ export function homePage(): string {
       <div class="object" aria-hidden="true">${GLOBE}</div>
       <div class="actions">
         <button type="button" class="btn btn--primary" data-scroll-games>افتحي هديتك</button>
-        <button type="button" class="btn btn--soft" data-go-letter>الكلام اللي كتبته لك</button>
       </div>
       <p class="foot">بتشتغل من غير إنترنت · كل حاجة محفوظة على جهازك</p>
     </section>
@@ -108,12 +107,6 @@ export function homePage(): string {
     ${gamePoster('art-studio', 1)}
     ${gamePoster('memory-garden', 2)}
 
-    <section class="letter-teaser">
-      <small>قبل ما تلعبي</small>
-      <strong>فيه كلمتين<br>مكتوبين لك</strong>
-      <p>حاجة صغيرة على جنب، تفتحيها وقت ما تحبي.</p>
-      <button type="button" data-go-letter>افتحي الرسالة ←</button>
-    </section>
 
     ${tabbar('home')}
   </div>`;

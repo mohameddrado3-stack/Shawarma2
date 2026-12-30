@@ -3,7 +3,6 @@ import type { MemoryMode } from '../games/memory-garden/types';
 
 export type AppRoute =
   | { name: 'home' }
-  | { name: 'letter' }
   | { name: 'settings' }
   | { name: 'game'; gameId: GameId; stage?: number; mode?: MemoryMode }
   | { name: 'stages'; gameId: GameId; mode?: MemoryMode; page?: number };

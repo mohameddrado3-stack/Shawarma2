@@ -20,8 +20,8 @@ describe('the world screen', () => {
 
   it('is one block per idea, not a card grid', () => {
     const markup = homePage();
-    // hero panel, one poster per game, one letter teaser: four blocks, stacked.
-    expect((markup.match(/class="(hero-panel|poster|letter-teaser)"/g) ?? [])).toHaveLength(4);
+    // hero panel plus one poster per game: three blocks, stacked.
+    expect((markup.match(/class="(hero-panel|poster)"/g) ?? [])).toHaveLength(3);
     expect(markup).not.toContain('game-grid');
     expect(markup).not.toContain('game-card');
   });
@@ -36,8 +36,9 @@ describe('the world screen', () => {
   it('reaches every place from the tab bar', () => {
     const markup = homePage();
     expect(markup).toContain('data-go-home');
-    expect(markup).toContain('data-go-letter');
     expect(markup).toContain('data-go-settings');
+    // the letter page is gone until Mohamed writes his own words
+    expect(markup).not.toContain('data-go-letter');
   });
 
   it('never letter-spaces Arabic, which would break the letter joins', () => {
